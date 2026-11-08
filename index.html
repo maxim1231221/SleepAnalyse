@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sleep Analyse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="moon" aria-hidden="true"></div>
+    <h1>Sleep Analyse</h1>
+    <p class="subtitle">Узнай, как ты спал, почему проснулся легко или разбитым, и как экранное время влияет на твой сон и продуктивность</p>
+  </header>
+
+  <main>
+    <!-- Шаг 1: ввод данных -->
+    <section class="card" id="input-card">
+      <h2>Расскажи о своём сне</h2>
+      <form id="sleep-form" novalidate>
+        <div class="fields">
+          <label class="field">
+            <span>Во сколько ты лёг спать?</span>
+            <input type="text" id="bedtime" placeholder="23:00" maxlength="5" inputmode="numeric" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Во сколько проснулся?</span>
+            <input type="text" id="waketime" placeholder="07:00" maxlength="5" inputmode="numeric" autocomplete="off">
+          </label>
+        </div>
+
+        <fieldset class="field">
+          <legend>Сколько времени ты провёл с телефоном / компьютером за час до сна?</legend>
+          <div class="chips">
+            <label><input type="radio" name="screen" value="0" checked><span>Не пользовался</span></label>
+            <label><input type="radio" name="screen" value="1"><span>До 30 мин</span></label>
+            <label><input type="radio" name="screen" value="2"><span>30–60 мин</span></label>
+            <label><input type="radio" name="screen" value="3"><span>Весь час и больше</span></label>
+          </div>
+        </fieldset>
+
+        <p class="hint">Время вводится в 24-часовом формате, например <b>22:30</b> или <b>06:45</b></p>
+        <p class="error" id="error" role="alert"></p>
+        <button type="submit" class="btn">Проанализировать сон</button>
+      </form>
+    </section>
+
+    <!-- Шаг 2: результаты -->
+    <section id="results" hidden>
+      <div class="card verdict" id="verdict">
+        <div class="verdict-emoji" id="verdict-emoji"></div>
+        <div>
+          <h2 id="verdict-title"></h2>
+          <p id="verdict-text"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Оценка сна</h2>
+        <div class="score-wrap">
+          <div class="score-ring" id="score-ring">
+            <span id="score-value">0</span>
+            <small>из 100</small>
+          </div>
+          <div class="stats">
+            <div class="stat"><span class="stat-label">Длительность сна</span><span class="stat-value" id="stat-duration"></span></div>
+            <div class="stat"><span class="stat-label">Полных циклов сна</span><span class="stat-value" id="stat-cycles"></span></div>
+            <div class="stat"><span class="stat-label">Время засыпания</span><span class="stat-value" id="stat-latency"></span></div>
+            <div class="stat"><span class="stat-label">Время отбоя</span><span class="stat-value" id="stat-bedtime"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Твои циклы сна</h2>
+        <p class="muted">Каждый цикл длится около 90 минут. В конце цикла сон поверхностный — проснуться легко. В середине — глубокий сон, и пробуждение даётся тяжело.</p>
+        <div class="timeline" id="timeline"></div>
+        <div class="timeline-labels"><span id="tl-start"></span><span id="tl-end"></span></div>
+        <div class="legend">
+          <span><i class="lg light"></i>Лёгкий сон</span>
+          <span><i class="lg deep"></i>Глубокий сон</span>
+          <span><i class="lg latency"></i>Засыпание</span>
+          <span><i class="lg wake"></i>Пробуждение</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Экранное время и сон</h2>
+        <p id="screen-text"></p>
+      </div>
+
+      <div class="card">
+        <h2>Прогноз продуктивности на день</h2>
+        <div class="meters" id="meters"></div>
+      </div>
+
+      <div class="card">
+        <h2>Идеальное время</h2>
+        <div class="ideal">
+          <div>
+            <h3>Если ложиться в <span id="ideal-bed-label"></span>, лучше встать в:</h3>
+            <div class="times" id="ideal-wake"></div>
+          </div>
+          <div>
+            <h3>Чтобы встать в <span id="ideal-wake-label"></span>, лучше лечь в:</h3>
+            <div class="times" id="ideal-bed"></div>
+          </div>
+        </div>
+        <p class="muted">Расчёт для засыпания за ~15 минут (без гаджетов перед сном). ⭐ — рекомендуемый вариант: 6 циклов (≈9 часов), подросткам нужно 8–10 часов сна.</p>
+      </div>
+
+      <div class="card advice">
+        <h2>Персональные советы</h2>
+        <ul id="advice-list"></ul>
+      </div>
+
+      <button class="btn btn-ghost" id="restart">Проанализировать ещё раз</button>
+    </section>
+  </main>
+
+  <footer>
+    Школьный проект «Влияние экранного времени на сон и продуктивность подростка»
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
