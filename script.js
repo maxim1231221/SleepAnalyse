@@ -37,7 +37,8 @@ function validateTimeInput(input) {
 
   if (!isValid) {
     $('error').textContent = 'Введи время в формате ЧЧ:ММ, например 23:15';
-  } else if ($('error').textContent === 'Введи время в формате ЧЧ:ММ, например 23:15') {
+  } else if ($('error').textContent === 'Введи время в формате ЧЧ:ММ, например 23:15'
+    && [...document.querySelectorAll('#bedtime, #waketime')].every((field) => parseTime(field.value) !== null)) {
     $('error').textContent = '';
   }
 }
@@ -48,7 +49,9 @@ function attachTimeMask(input) {
     const digits = input.value.replace(/\D/g, '').slice(0, 4);
     input.value = digits.length > 2 ? digits.slice(0, 2) + ':' + digits.slice(2) : digits;
     input.classList.remove('invalid');
-    $('error').textContent = '';
+    if ([...document.querySelectorAll('#bedtime, #waketime')].every((field) => parseTime(field.value) !== null)) {
+      $('error').textContent = '';
+    }
   });
   input.addEventListener('blur', () => {
     // "730" -> "07:30", "7" -> "07:00"
@@ -230,11 +233,21 @@ function render(r) {
   $('screen-text').innerHTML = screenText;
 
   // Продуктивность
-  $('meters').innerHTML = Object.entries(r.productivity).map(([name, v]) => `
+  const productivityMeta = {
+    'Концентрация внимания': ['🎯', 'Насколько легко будет удерживать внимание на одной задаче.'],
+    'Энергия': ['⚡', 'Запас сил для учёбы, движения и обычных дел.'],
+    'Настроение': ['🙂', 'Вероятная эмоциональная устойчивость в течение дня.'],
+    'Память и усвоение материала': ['🧠', 'Насколько хорошо мозг готов запоминать новое.'],
+  };
+  $('meters').innerHTML = Object.entries(r.productivity).map(([name, v]) => {
+    const [icon, hint] = productivityMeta[name];
+    return `
     <div>
-      <div class="meter-head"><span>${name}</span><span>${v}%</span></div>
+      <div class="meter-head"><span class="meter-name"><i aria-hidden="true">${icon}</i>${name}</span><span>${v}%</span></div>
+      <p class="meter-hint">${hint}</p>
       <div class="meter-bar"><div class="meter-fill" data-w="${v}" style="background:${scoreColor(v)}"></div></div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   requestAnimationFrame(() => requestAnimationFrame(() => {
     document.querySelectorAll('.meter-fill').forEach((el) => { el.style.width = el.dataset.w + '%'; });
   }));
@@ -249,8 +262,20 @@ function render(r) {
     .map((n) => pill(r.wake - lat - n * CYCLE, n)).join('');
 
   // Советы
-  $('advice-list').innerHTML = buildAdvice(r)
-    .map(([icon, text]) => `<li><span class="icon">${icon}</span><span>${text}</span></li>`).join('');
+  const adviceGroups = [
+    { title: 'Сегодня', icon: '☀️', items: [] },
+    { title: 'Перед сном', icon: '🌙', items: [] },
+    { title: 'На будущее', icon: '✨', items: [] },
+  ];
+  const todayIcons = new Set(['😊', '😫', '✅', '🌅', '🔔', '☀️', '🧠', '🚀']);
+  const bedtimeIcons = new Set(['📱', '📵', '💡', '🕶️']);
+  buildAdvice(r).forEach(([icon, text], index) => {
+    const group = todayIcons.has(icon) ? adviceGroups[0] : bedtimeIcons.has(icon) ? adviceGroups[1] : adviceGroups[2];
+    const priority = index === 0 || (group.title === 'Перед сном' && !group.items.length);
+    group.items.push(`<li${priority ? ' class="priority"' : ''}><span class="icon" aria-hidden="true">${icon}</span><span>${text}</span></li>`);
+  });
+  $('advice-list').innerHTML = `<div class="advice-groups">${adviceGroups.filter((group) => group.items.length).map((group) => `
+    <section class="advice-group"><h3><span aria-hidden="true">${group.icon}</span>${group.title}</h3><ul>${group.items.join('')}</ul></section>`).join('')}</div>`;
 }
 
 function pill(time, n) {
@@ -263,11 +288,11 @@ function renderTimeline(r) {
   const total = r.latency + totalCycles * CYCLE; // показываем последний цикл целиком
   const pct = (m) => (m / total) * 100 + '%';
 
-  let html = `<div class="tl-latency" style="width:${pct(r.latency)}"></div>`;
+  let html = `<div class="tl-latency" style="width:${pct(r.latency)}" title="Засыпание · около ${r.latency} минут"></div>`;
   for (let i = 0; i < totalCycles; i++) {
-    html += `<div class="tl-cycle" style="width:${pct(CYCLE)}"><span>${i + 1}</span></div>`;
+    html += `<div class="tl-cycle" style="width:${pct(CYCLE)}" title="Цикл ${i + 1}: лёгкий → глубокий → лёгкий"><span>${i + 1}</span></div>`;
   }
-  html += `<div class="tl-wake" style="left:${pct(r.timeInBed)}" title="Пробуждение ${fmtTime(r.wake)}"></div>`;
+  html += `<div class="tl-wake" style="left:${pct(r.timeInBed)}" title="Пробуждение ${fmtTime(r.wake)}"><span>Пробуждение</span></div>`;
   $('timeline').innerHTML = html;
 
   $('tl-start').textContent = `Отбой ${fmtTime(r.bed)}`;
@@ -293,6 +318,7 @@ function animateNumber(target, cb) {
 
 const bedInput = $('bedtime');
 const wakeInput = $('waketime');
+const steps = document.querySelectorAll('.stepper .step');
 attachTimeMask(bedInput);
 attachTimeMask(wakeInput);
 
@@ -327,6 +353,8 @@ $('sleep-form').addEventListener('submit', (e) => {
   render(analyse(bed, wake, screen));
   $('input-card').hidden = true;
   $('results').hidden = false;
+  steps[0].classList.remove('is-active');
+  steps[1].classList.add('is-active');
   $('results').focus();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
@@ -334,5 +362,7 @@ $('sleep-form').addEventListener('submit', (e) => {
 $('restart').addEventListener('click', () => {
   $('results').hidden = true;
   $('input-card').hidden = false;
+  steps[1].classList.remove('is-active');
+  steps[0].classList.add('is-active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
