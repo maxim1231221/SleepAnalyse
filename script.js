@@ -7,6 +7,7 @@ const CYCLE = 90;                         // длина цикла сна, ми�
 const LIGHT_ZONE = 15;                    // сколько минут у краёв цикла считается лёгким сном
 const LATENCY_BY_SCREEN = [15, 20, 30, 40]; // время засыпания в зависимости от гаджетов
 const SCREEN_LABELS = ['не пользовался', 'до 30 минут', '30–60 минут', 'весь час и больше'];
+const MAX_TIME_IN_BED = 16 * 60;
 
 const $ = (id) => document.getElementById(id);
 
@@ -50,19 +51,19 @@ function attachTimeMask(input) {
 // ---------- Анализ ----------
 
 function analyse(bed, wake, screen) {
-  const duration = (wake - bed + 1440) % 1440;
+  const timeInBed = (wake - bed + 1440) % 1440;
   const latency = LATENCY_BY_SCREEN[screen];
-  const asleep = duration - latency;
+  const asleep = timeInBed - latency;
   const cycles = Math.floor(asleep / CYCLE);
   const pos = asleep % CYCLE; // минут с начала текущего цикла
   const easy = pos <= LIGHT_ZONE || pos >= CYCLE - LIGHT_ZONE;
 
   // Что было бы без гаджетов
-  const posNoScreen = (duration - LATENCY_BY_SCREEN[0]) % CYCLE;
+  const posNoScreen = (timeInBed - LATENCY_BY_SCREEN[0]) % CYCLE;
   const easyNoScreen = posNoScreen <= LIGHT_ZONE || posNoScreen >= CYCLE - LIGHT_ZONE;
 
   // Баллы
-  const h = duration / 60;
+  const h = asleep / 60;
   let durPts;
   if (h >= 8 && h <= 10) durPts = 40;
   else if ((h >= 7 && h < 8) || (h > 10 && h <= 11)) durPts = 30;
@@ -95,7 +96,7 @@ function analyse(bed, wake, screen) {
   };
 
   return {
-    bed, wake, screen, duration, latency, asleep, cycles, pos, easy,
+    bed, wake, screen, timeInBed, latency, asleep, cycles, pos, easy,
     easyNoScreen, score, bedLabel, bedKind, productivity,
   };
 }
@@ -110,9 +111,9 @@ function buildAdvice(r) {
   const idealBed = r.wake - LATENCY_BY_SCREEN[0] - 6 * CYCLE;
 
   // Длительность
-  if (r.duration < 8 * 60) {
-    advice.push(['⏰', `Тебе не хватило <b>${fmtDuration(8 * 60 - r.duration)}</b> до минимальной нормы (8 часов). Чтобы вставать в ${fmtTime(r.wake)} бодрым, ложись около <b>${fmtTime(idealBed)}</b>.`]);
-  } else if (r.duration > 10.5 * 60) {
+  if (r.asleep < 8 * 60) {
+    advice.push(['⏰', `Тебе не хватило <b>${fmtDuration(8 * 60 - r.asleep)}</b> до минимальной нормы (8 часов). Чтобы вставать в ${fmtTime(r.wake)} бодрым, ложись около <b>${fmtTime(idealBed)}</b>.`]);
+  } else if (r.asleep > 10.5 * 60) {
     advice.push(['🛌', 'Ты спал больше 10 часов. Пересып тоже вызывает вялость и головную боль. Обычно это знак, что организм «отсыпается» после недосыпа — старайся спать одинаково каждый день.']);
   } else {
     advice.push(['✅', 'Длительность сна в норме для подростка (8–10 часов). Так держать!']);
@@ -175,7 +176,7 @@ function render(r) {
       ? `сразу после окончания ${r.cycles}-го цикла сна`
       : `в конце ${r.cycles + 1}-го цикла сна`;
     let text = `Пробуждение пришлось ${where} — на фазу лёгкого сна. Мозг уже был готов проснуться.`;
-    if (r.duration < 7 * 60) text += ' Но сна было мало, поэтому ближе к обеду может накатить усталость.';
+    if (r.asleep < 7 * 60) text += ' Но сна было мало, поэтому ближе к обеду может накатить усталость.';
     $('verdict-text').textContent = text;
   } else {
     $('verdict-emoji').textContent = '😫';
@@ -192,7 +193,7 @@ function render(r) {
     $('score-value').textContent = v;
     ring.style.setProperty('--p', v);
   });
-  $('stat-duration').textContent = fmtDuration(r.duration);
+  $('stat-duration').textContent = fmtDuration(r.asleep);
   $('stat-cycles').textContent = r.cycles;
   $('stat-latency').textContent = `~${r.latency} мин`;
   $('stat-bedtime').textContent = `${fmtTime(r.bed)} · ${r.bedLabel}`;
@@ -253,7 +254,7 @@ function renderTimeline(r) {
   for (let i = 0; i < totalCycles; i++) {
     html += `<div class="tl-cycle" style="width:${pct(CYCLE)}"><span>${i + 1}</span></div>`;
   }
-  html += `<div class="tl-wake" style="left:${pct(r.duration)}" title="Пробуждение ${fmtTime(r.wake)}"></div>`;
+  html += `<div class="tl-wake" style="left:${pct(r.timeInBed)}" title="Пробуждение ${fmtTime(r.wake)}"></div>`;
   $('timeline').innerHTML = html;
 
   $('tl-start').textContent = `Отбой ${fmtTime(r.bed)}`;
@@ -261,6 +262,10 @@ function renderTimeline(r) {
 }
 
 function animateNumber(target, cb) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cb(target);
+    return;
+  }
   const start = performance.now();
   const dur = 1000;
   function step(now) {
@@ -296,15 +301,20 @@ $('sleep-form').addEventListener('submit', (e) => {
   }
 
   const screen = Number(document.querySelector('input[name="screen"]:checked').value);
-  const duration = (wake - bed + 1440) % 1440;
-  if (duration < LATENCY_BY_SCREEN[screen] + 30) {
+  const timeInBed = (wake - bed + 1440) % 1440;
+  if (timeInBed < LATENCY_BY_SCREEN[screen] + 30) {
     error.textContent = 'Сон слишком короткий для анализа. Проверь, правильно ли введено время.';
+    return;
+  }
+  if (timeInBed > MAX_TIME_IN_BED) {
+    error.textContent = 'Получилось больше 16 часов. Проверь время отбоя и пробуждения.';
     return;
   }
 
   render(analyse(bed, wake, screen));
   $('input-card').hidden = true;
   $('results').hidden = false;
+  $('results').focus();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
