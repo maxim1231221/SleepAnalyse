@@ -30,6 +30,18 @@ function fmtDuration(minutes) {
   return m === 0 ? `${h} ч` : `${h} ч ${m} мин`;
 }
 
+function validateTimeInput(input) {
+  const isValid = parseTime(input.value) !== null;
+  input.classList.toggle('invalid', !isValid);
+  input.setAttribute('aria-invalid', String(!isValid));
+
+  if (!isValid) {
+    $('error').textContent = 'Введи время в формате ЧЧ:ММ, например 23:15';
+  } else if ($('error').textContent === 'Введи время в формате ЧЧ:ММ, например 23:15') {
+    $('error').textContent = '';
+  }
+}
+
 // Автоматически ставим двоеточие: "2330" -> "23:30"
 function attachTimeMask(input) {
   input.addEventListener('input', () => {
@@ -45,6 +57,7 @@ function attachTimeMask(input) {
     else if (digits.length === 1 || (digits.length === 2 && !input.value.includes(':'))) {
       input.value = digits.padStart(2, '0') + ':00';
     }
+    validateTimeInput(input);
   });
 }
 
