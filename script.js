@@ -409,6 +409,7 @@ function setupScreenControl(control) {
 
   control.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || gesture) return;
+    control.classList.toggle('touch-input', event.pointerType === 'touch');
     const { left, width } = options[0].parentElement.getBoundingClientRect();
     const origin = Math.max(0, Math.min(options.length - 1, Math.floor((event.clientX - left) / width)));
     gesture = { id: event.pointerId, start: event.clientX, width, origin, index: origin, dragging: false };
@@ -446,6 +447,7 @@ function setupScreenControl(control) {
   control.addEventListener('pointercancel', finish);
   control.addEventListener('lostpointercapture', finish);
   control.addEventListener('change', sync);
+  document.addEventListener('keydown', () => control.classList.remove('touch-input'));
   window.addEventListener('pageshow', sync);
   sync();
   control.classList.add('ready');
