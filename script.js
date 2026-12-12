@@ -381,7 +381,7 @@ $('restart').addEventListener('click', () => {
   showStage(0);
 });
 
-function setupScreenControl(control) {
+function setupSegmentedControl(control) {
   const options = [...control.querySelectorAll('input')];
   let gesture;
 
@@ -453,4 +453,26 @@ function setupScreenControl(control) {
   control.classList.add('ready');
 }
 
-setupScreenControl(document.querySelector('.chips'));
+const themeControl = document.querySelector('.theme-control');
+const themeRoot = document.documentElement;
+const themeColor = document.querySelector('meta[name="theme-color"]');
+
+function syncThemeControl() {
+  const theme = themeRoot.dataset.theme || 'dark';
+  themeControl.querySelector(`input[value="${theme}"]`).checked = true;
+}
+
+syncThemeControl();
+window.addEventListener('pageshow', syncThemeControl);
+themeControl.addEventListener('change', event => {
+  const theme = event.target.value;
+  themeRoot.dataset.theme = theme;
+  themeColor.content = theme === 'light' ? '#f4f6ff' : '#080d22';
+  try {
+    localStorage.setItem('sleepanalyse-theme', theme);
+  } catch {
+    // The theme still works when storage is unavailable.
+  }
+});
+
+document.querySelectorAll('.chips').forEach(setupSegmentedControl);

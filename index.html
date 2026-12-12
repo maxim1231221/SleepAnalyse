@@ -7,12 +7,24 @@
   <title>Sleep Analyse</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <script>
+    try {
+      if (localStorage.getItem('sleepanalyse-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f4f6ff';
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
 
   <header class="hero">
+    <div class="chips theme-control" role="radiogroup" aria-label="Тема оформления">
+      <label><input type="radio" name="theme" value="dark" autocomplete="off" checked><span>Тёмная</span></label>
+      <label><input type="radio" name="theme" value="light" autocomplete="off"><span>Светлая</span></label>
+    </div>
     <div class="moon" aria-hidden="true"></div>
     <h1>Sleep Analyse</h1>
     <p class="subtitle">Пойми свой сон и узнай, как экранное время влияет на самочувствие и продуктивность</p>
@@ -106,7 +118,7 @@
         <div class="meters" id="meters"></div>
       </div>
 
-      <div class="card result-card">
+      <div class="card result-card ideal-card">
         <div class="section-heading compact"><div><p class="eyebrow">На следующую ночь</p><h2>Идеальное время</h2></div></div>
         <div class="ideal">
           <div>
@@ -118,6 +130,7 @@
             <div class="times" id="ideal-bed"></div>
           </div>
         </div>
+        <span class="ideal-arrows" aria-hidden="true"><span></span></span>
         <p class="muted">Расчёт для засыпания за ~15 минут (без гаджетов перед сном). ⭐ — рекомендуемый вариант: 6 циклов (≈9 часов), подросткам нужно 8–10 часов сна.</p>
       </div>
 
@@ -134,6 +147,6 @@
     Школьный проект «Влияние экранного времени на сон и продуктивность подростка»
   </footer>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
