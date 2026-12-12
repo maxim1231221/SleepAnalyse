@@ -366,3 +366,64 @@ $('restart').addEventListener('click', () => {
   steps[0].classList.add('is-active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+function setupScreenControl(control) {
+  const options = [...control.querySelectorAll('input')];
+  let gesture;
+
+  function preview(position) {
+    control.style.setProperty('--offset', (position * 100) + '%');
+    options.forEach((option, index) => {
+      option.parentElement.classList.toggle('preview', index === Math.round(position));
+    });
+  }
+
+  function sync() {
+    preview(options.findIndex(option => option.checked));
+  }
+
+  function positionAt(x) {
+    const first = options[0].parentElement.getBoundingClientRect();
+    const position = (x - first.left) / first.width - 0.5;
+    return Math.max(0, Math.min(options.length - 1, position));
+  }
+
+  control.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || gesture) return;
+    gesture = { id: event.pointerId, start: event.clientX, dragging: false };
+    control.setPointerCapture(event.pointerId);
+    control.classList.add('pressed');
+    preview(Math.round(positionAt(event.clientX)));
+  });
+
+  control.addEventListener('pointermove', event => {
+    if (gesture?.id !== event.pointerId) return;
+    if (!gesture.dragging && Math.abs(event.clientX - gesture.start) < 5) return;
+    gesture.dragging = true;
+    control.classList.add('dragging');
+    preview(positionAt(event.clientX));
+  });
+
+  function finish(event) {
+    if (gesture?.id !== event.pointerId) return;
+    const x = gesture.dragging ? event.clientX : gesture.start;
+    gesture = null;
+    control.classList.remove('pressed', 'dragging');
+    if (event.type === 'pointerup') {
+      const option = options[Math.round(positionAt(x))];
+      option.focus({ preventScroll: true });
+      option.click();
+    }
+    sync();
+  }
+
+  control.addEventListener('pointerup', finish);
+  control.addEventListener('pointercancel', finish);
+  control.addEventListener('lostpointercapture', finish);
+  control.addEventListener('change', sync);
+  window.addEventListener('pageshow', sync);
+  sync();
+  control.classList.add('ready');
+}
+
+setupScreenControl(document.querySelector('.chips'));
