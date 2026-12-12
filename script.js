@@ -292,8 +292,10 @@ function renderTimeline(r) {
   for (let i = 0; i < totalCycles; i++) {
     html += `<div class="tl-cycle" style="width:${pct(CYCLE)}" title="Цикл ${i + 1}: лёгкий → глубокий → лёгкий"><span>${i + 1}</span></div>`;
   }
-  html += `<div class="tl-wake" style="left:${pct(r.timeInBed)}" title="Пробуждение ${fmtTime(r.wake)}"><span>Пробуждение</span></div>`;
-  $('timeline').innerHTML = html;
+  html += `<div class="tl-wake" style="left:${pct(r.timeInBed)}" title="Пробуждение ${fmtTime(r.wake)}"></div>`;
+  const timeline = $('timeline');
+  timeline.innerHTML = html;
+  timeline.setAttribute('aria-label', `Отбой в ${fmtTime(r.bed)}, засыпание около ${r.latency} мин, полных циклов сна: ${r.cycles}, пробуждение в ${fmtTime(r.wake)}. Каждый цикл: лёгкий, глубокий и снова лёгкий сон.`);
 
   $('tl-start').textContent = `Отбой ${fmtTime(r.bed)}`;
   $('tl-end').textContent = `Пробуждение ${fmtTime(r.wake)} · конец цикла ${fmtTime(r.bed + total)}`;
@@ -319,8 +321,29 @@ function animateNumber(target, cb) {
 const bedInput = $('bedtime');
 const wakeInput = $('waketime');
 const steps = document.querySelectorAll('.stepper .step');
+const mobileLayout = window.matchMedia('(max-width: 640px)');
 attachTimeMask(bedInput);
 attachTimeMask(wakeInput);
+
+bedInput.addEventListener('keydown', (event) => {
+  if (!mobileLayout.matches || event.key !== 'Enter' || event.isComposing) return;
+  event.preventDefault();
+  wakeInput.focus();
+});
+
+function showStage(index) {
+  $('input-card').hidden = index !== 0;
+  $('results').hidden = index !== 1;
+  steps[index].classList.add('is-active');
+  steps[index].setAttribute('aria-current', 'step');
+  steps[1 - index].classList.remove('is-active');
+  steps[1 - index].removeAttribute('aria-current');
+
+  const section = $(index === 0 ? 'input-card' : 'results');
+  section.focus({ preventScroll: true });
+  const scrollTarget = mobileLayout.matches ? section : document.body;
+  scrollTarget.scrollIntoView();
+}
 
 $('sleep-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -351,20 +374,11 @@ $('sleep-form').addEventListener('submit', (e) => {
   }
 
   render(analyse(bed, wake, screen));
-  $('input-card').hidden = true;
-  $('results').hidden = false;
-  steps[0].classList.remove('is-active');
-  steps[1].classList.add('is-active');
-  $('results').focus();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showStage(1);
 });
 
 $('restart').addEventListener('click', () => {
-  $('results').hidden = true;
-  $('input-card').hidden = false;
-  steps[1].classList.remove('is-active');
-  steps[0].classList.add('is-active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showStage(0);
 });
 
 function setupScreenControl(control) {

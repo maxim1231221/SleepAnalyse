@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080d22">
   <title>Sleep Analyse</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -19,23 +20,23 @@
 
   <main>
     <nav class="stepper" aria-label="Этапы анализа">
-      <div class="step is-active"><span class="step-number">01</span><span><b>Введи данные</b><small>Время сна и экран</small></span></div>
+      <div class="step is-active" aria-current="step"><span class="step-number">01</span><span><b>Введи данные</b><small>Время сна и экран</small></span></div>
       <span class="step-line" aria-hidden="true"></span>
       <div class="step" id="analysis-step"><span class="step-number">02</span><span><b>Получи анализ</b><small>Оценка и рекомендации</small></span></div>
     </nav>
 
     <!-- Шаг 1: ввод данных -->
-    <section class="card" id="input-card">
+    <section class="card" id="input-card" tabindex="-1">
       <div class="section-heading"><div><p class="eyebrow">Твой сегодняшний сон</p><h2>Расскажи о своём сне</h2></div></div>
       <form id="sleep-form" novalidate>
         <div class="fields">
           <label class="field">
             <span>Во сколько ты лёг спать?</span>
-            <input type="text" id="bedtime" placeholder="23:00" maxlength="5" inputmode="numeric" autocomplete="off" aria-describedby="time-hint">
+            <input type="text" id="bedtime" placeholder="23:00" maxlength="5" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-describedby="time-hint">
           </label>
           <label class="field">
             <span>Во сколько проснулся?</span>
-            <input type="text" id="waketime" placeholder="07:00" maxlength="5" inputmode="numeric" autocomplete="off" aria-describedby="time-hint">
+            <input type="text" id="waketime" placeholder="07:00" maxlength="5" inputmode="numeric" enterkeyhint="go" autocomplete="off" aria-describedby="time-hint">
           </label>
         </div>
 
@@ -84,7 +85,7 @@
       <div class="card result-card">
         <div class="section-heading compact"><div><p class="eyebrow">Как прошла ночь</p><h2>Твои циклы сна</h2></div></div>
         <p class="muted">Каждый цикл длится около 90 минут. В конце цикла сон поверхностный — проснуться легко. В середине — глубокий сон, и пробуждение даётся тяжело.</p>
-        <div class="timeline" id="timeline"></div>
+        <div class="timeline" id="timeline" role="img"></div>
         <div class="timeline-phase-labels" aria-hidden="true"><span>Лёгкий</span><span>Глубокий</span><span>Лёгкий</span></div>
         <div class="timeline-labels"><span id="tl-start"></span><span id="tl-end"></span></div>
         <div class="legend">
