@@ -244,3 +244,7 @@ body::before { display: none; }
 @media (max-width: 640px) {
   .chips { grid-template-columns: 1fr 1fr; }
 }
+
+/* Более мягкие скругления элементов блока ввода */
+#input-card input[type="text"] { border-radius: 22px; }
+#input-card .chips span { border-radius: 16px; }
