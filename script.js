@@ -234,16 +234,16 @@ function render(r) {
 
   // Продуктивность
   const productivityMeta = {
-    'Концентрация внимания': ['🎯', 'Насколько легко будет удерживать внимание на одной задаче.'],
-    'Энергия': ['⚡', 'Запас сил для учёбы, движения и обычных дел.'],
-    'Настроение': ['🙂', 'Вероятная эмоциональная устойчивость в течение дня.'],
-    'Память и усвоение материала': ['🧠', 'Насколько хорошо мозг готов запоминать новое.'],
+    'Концентрация внимания': ['Насколько легко будет удерживать внимание на одной задаче.'],
+    'Энергия': ['Запас сил для учёбы, движения и обычных дел.'],
+    'Настроение': ['Вероятная эмоциональная устойчивость в течение дня.'],
+    'Память и усвоение материала': ['Насколько хорошо мозг готов запоминать новое.'],
   };
   $('meters').innerHTML = Object.entries(r.productivity).map(([name, v]) => {
-    const [icon, hint] = productivityMeta[name];
+    const [hint] = productivityMeta[name];
     return `
     <div>
-      <div class="meter-head"><span class="meter-name"><i aria-hidden="true">${icon}</i>${name}</span><span>${v}%</span></div>
+      <div class="meter-head"><span class="meter-name">${name}</span><span>${v}%</span></div>
       <p class="meter-hint">${hint}</p>
       <div class="meter-bar"><div class="meter-fill" data-w="${v}" style="background:${scoreColor(v)}"></div></div>
     </div>`;

@@ -26,26 +26,26 @@
 
     <!-- Шаг 1: ввод данных -->
     <section class="card" id="input-card">
-      <div class="section-heading"><span class="heading-icon" aria-hidden="true">🌙</span><div><p class="eyebrow">Твой сегодняшний сон</p><h2>Расскажи о своём сне</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">Твой сегодняшний сон</p><h2>Расскажи о своём сне</h2></div></div>
       <form id="sleep-form" novalidate>
         <div class="fields">
           <label class="field">
-            <span><span class="field-icon" aria-hidden="true">🌙</span> Во сколько ты лёг спать?</span>
+            <span>Во сколько ты лёг спать?</span>
             <input type="text" id="bedtime" placeholder="23:00" maxlength="5" inputmode="numeric" autocomplete="off" aria-describedby="time-hint">
           </label>
           <label class="field">
-            <span><span class="field-icon" aria-hidden="true">☀️</span> Во сколько проснулся?</span>
+            <span>Во сколько проснулся?</span>
             <input type="text" id="waketime" placeholder="07:00" maxlength="5" inputmode="numeric" autocomplete="off" aria-describedby="time-hint">
           </label>
         </div>
 
         <fieldset class="field">
-          <legend><span class="field-icon" aria-hidden="true">📱</span> Экранное время за час до сна</legend>
+          <legend>Экранное время за час до сна</legend>
           <div class="chips">
-            <label><input type="radio" name="screen" value="0" checked><span><i aria-hidden="true">🌿</i>Не пользовался</span></label>
-            <label><input type="radio" name="screen" value="1"><span><i aria-hidden="true">📖</i>До 30 мин</span></label>
-            <label><input type="radio" name="screen" value="2"><span><i aria-hidden="true">🌗</i>30–60 мин</span></label>
-            <label><input type="radio" name="screen" value="3"><span><i aria-hidden="true">⚡</i>Весь час и больше</span></label>
+            <label><input type="radio" name="screen" value="0" checked><span>Не пользовался</span></label>
+            <label><input type="radio" name="screen" value="1"><span>До 30 мин</span></label>
+            <label><input type="radio" name="screen" value="2"><span>30–60 мин</span></label>
+            <label><input type="radio" name="screen" value="3"><span>Весь час и больше</span></label>
           </div>
         </fieldset>
 
@@ -66,7 +66,7 @@
       </div>
 
       <div class="card result-card">
-        <div class="section-heading compact"><span class="heading-icon" aria-hidden="true">✨</span><div><p class="eyebrow">Главный показатель</p><h2>Оценка сна</h2></div></div>
+        <div class="section-heading compact"><div><p class="eyebrow">Главный показатель</p><h2>Оценка сна</h2></div></div>
         <div class="score-wrap">
           <div class="score-ring" id="score-ring">
             <span id="score-value">0</span>
@@ -82,7 +82,7 @@
       </div>
 
       <div class="card result-card">
-        <div class="section-heading compact"><span class="heading-icon" aria-hidden="true">🌌</span><div><p class="eyebrow">Как прошла ночь</p><h2>Твои циклы сна</h2></div></div>
+        <div class="section-heading compact"><div><p class="eyebrow">Как прошла ночь</p><h2>Твои циклы сна</h2></div></div>
         <p class="muted">Каждый цикл длится около 90 минут. В конце цикла сон поверхностный — проснуться легко. В середине — глубокий сон, и пробуждение даётся тяжело.</p>
         <div class="timeline" id="timeline"></div>
         <div class="timeline-phase-labels" aria-hidden="true"><span>Лёгкий</span><span>Глубокий</span><span>Лёгкий</span></div>
@@ -96,17 +96,17 @@
       </div>
 
       <div class="card result-card insight-card">
-        <div class="section-heading compact"><span class="heading-icon" aria-hidden="true">📱</span><div><p class="eyebrow">Связь привычек и сна</p><h2>Экранное время и сон</h2></div></div>
+        <div class="section-heading compact"><div><p class="eyebrow">Связь привычек и сна</p><h2>Экранное время и сон</h2></div></div>
         <p id="screen-text"></p>
       </div>
 
       <div class="card result-card">
-        <div class="section-heading compact"><span class="heading-icon" aria-hidden="true">⚡</span><div><p class="eyebrow">Твой ресурс сегодня</p><h2>Прогноз продуктивности на день</h2></div></div>
+        <div class="section-heading compact"><div><p class="eyebrow">Твой ресурс сегодня</p><h2>Прогноз продуктивности на день</h2></div></div>
         <div class="meters" id="meters"></div>
       </div>
 
       <div class="card result-card">
-        <div class="section-heading compact"><span class="heading-icon" aria-hidden="true">🕰️</span><div><p class="eyebrow">На следующую ночь</p><h2>Идеальное время</h2></div></div>
+        <div class="section-heading compact"><div><p class="eyebrow">На следующую ночь</p><h2>Идеальное время</h2></div></div>
         <div class="ideal">
           <div>
             <h3>Если ложиться в <span id="ideal-bed-label"></span>, лучше встать в:</h3>
@@ -121,7 +121,7 @@
       </div>
 
       <div class="card advice result-card">
-        <div class="section-heading compact"><span class="heading-icon" aria-hidden="true">💡</span><div><p class="eyebrow">Маленькие шаги</p><h2>Персональные советы</h2></div></div>
+        <div class="section-heading compact"><div><p class="eyebrow">Маленькие шаги</p><h2>Персональные советы</h2></div></div>
         <div id="advice-list"></div>
       </div>
 
