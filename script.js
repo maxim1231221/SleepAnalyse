@@ -371,10 +371,10 @@ function setupScreenControl(control) {
   const options = [...control.querySelectorAll('input')];
   let gesture;
 
-  function preview(position) {
+  function preview(position, selected = Math.round(position)) {
     control.style.setProperty('--offset', (position * 100) + '%');
     options.forEach((option, index) => {
-      option.parentElement.classList.toggle('preview', index === Math.round(position));
+      option.parentElement.classList.toggle('preview', index === selected);
     });
   }
 
@@ -382,18 +382,25 @@ function setupScreenControl(control) {
     preview(options.findIndex(option => option.checked));
   }
 
-  function positionAt(x) {
-    const first = options[0].parentElement.getBoundingClientRect();
-    const position = (x - first.left) / first.width - 0.5;
-    return Math.max(0, Math.min(options.length - 1, position));
+  function dragTo(x) {
+    // Keep the original grip point, even when grabbing the edge of a segment.
+    const raw = gesture.origin + (x - gesture.start) / gesture.width;
+    const position = Math.max(0, Math.min(options.length - 1, raw));
+    // A small dead band prevents jitter around the midpoint.
+    if (Math.abs(position - gesture.index) >= 0.58) {
+      gesture.index = Math.round(position);
+    }
+    preview(position, gesture.index);
   }
 
   control.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || gesture) return;
-    gesture = { id: event.pointerId, start: event.clientX, dragging: false };
+    const { left, width } = options[0].parentElement.getBoundingClientRect();
+    const origin = Math.max(0, Math.min(options.length - 1, Math.floor((event.clientX - left) / width)));
+    gesture = { id: event.pointerId, start: event.clientX, width, origin, index: origin, dragging: false };
     control.setPointerCapture(event.pointerId);
     control.classList.add('pressed');
-    preview(Math.round(positionAt(event.clientX)));
+    preview(origin);
   });
 
   control.addEventListener('pointermove', event => {
@@ -401,22 +408,26 @@ function setupScreenControl(control) {
     if (!gesture.dragging && Math.abs(event.clientX - gesture.start) < 5) return;
     gesture.dragging = true;
     control.classList.add('dragging');
-    preview(positionAt(event.clientX));
+    dragTo(event.clientX);
   });
 
   function finish(event) {
     if (gesture?.id !== event.pointerId) return;
-    const x = gesture.dragging ? event.clientX : gesture.start;
+    if (gesture.dragging && event.type === 'pointerup') dragTo(event.clientX);
+    const option = options[gesture.index];
     gesture = null;
     control.classList.remove('pressed', 'dragging');
     if (event.type === 'pointerup') {
-      const option = options[Math.round(positionAt(x))];
       option.focus({ preventScroll: true });
       option.click();
     }
     sync();
   }
 
+  // Pointer selection is committed on release. Ignore a subsequent label click.
+  control.addEventListener('click', event => {
+    if (event.detail > 0 && event.target !== control) event.preventDefault();
+  });
   control.addEventListener('pointerup', finish);
   control.addEventListener('pointercancel', finish);
   control.addEventListener('lostpointercapture', finish);
