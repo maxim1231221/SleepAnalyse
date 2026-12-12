@@ -245,6 +245,18 @@ body::before { display: none; }
   .chips { grid-template-columns: 1fr 1fr; }
 }
 
+/* Rounded controls */
+input[type="text"] { border-radius: 999px; }
+.chips { border-radius: 999px; }
+.chips span { border-radius: 999px; }
+.btn, .btn-ghost { border-radius: 999px; }
+.btn:hover { border-radius: 999px; }
+.btn:active { border-radius: 999px; }
+.time-pill { border-radius: 999px; }
+
+/* The primary action uses the original purple treatment. */
+.btn { background: linear-gradient(90deg, var(--accent), #6b5bff); }
+
 /* Более мягкие скругления элементов блока ввода */
-#input-card input[type="text"] { border-radius: 22px; }
-#input-card .chips span { border-radius: 16px; }
+#input-card input[type="text"] { border-radius: 999px; }
+#input-card .chips span { border-radius: 999px; }
