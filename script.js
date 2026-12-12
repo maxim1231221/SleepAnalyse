@@ -432,7 +432,7 @@ function setupScreenControl(control) {
     gesture = null;
     control.classList.remove('pressed', 'dragging');
     if (event.type === 'pointerup') {
-      option.focus({ preventScroll: true });
+      if (event.pointerType === 'mouse') option.focus({ preventScroll: true });
       option.click();
     }
     sync();
