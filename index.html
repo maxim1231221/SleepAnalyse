@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#080d22">
+  <meta name="theme-color" content="#0b1329">
   <title>Sleep Analyse</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script>
     try {
       if (localStorage.getItem('sleepanalyse-theme') === 'light') {
-        document.documentElement.dataset.theme = 'light';
-        document.querySelector('meta[name="theme-color"]').content = '#f4f6ff';
+        document.documentElement.dataset.sleepTheme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#e6ecfa';
       }
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=18">
+  <script defer src="vendor/liquid-glass-1.2.1.min.js"></script>
+  <script defer src="script.js?v=11"></script>
 </head>
-<body>
-  <div class="stars" aria-hidden="true"></div>
+<body data-glass-source="#wallpaper">
+  <div id="wallpaper" class="wallpaper" aria-hidden="true">
+    <img class="wallpaper-dark" src="assets/night-lake.jpg" width="1800" height="1013" alt="" fetchpriority="high">
+    <img class="wallpaper-light" src="assets/night-lake-light.jpg" width="1800" height="1012" alt="" fetchpriority="low">
+  </div>
 
   <header class="hero">
     <div class="chips theme-control" role="radiogroup" aria-label="Тема оформления">
@@ -32,14 +35,14 @@
 
   <main>
     <nav class="stepper" aria-label="Этапы анализа">
-      <div class="step is-active" aria-current="step"><span class="step-number">01</span><span><b>Введи данные</b><small>Время сна и экран</small></span></div>
+      <div class="step is-active" aria-current="step">Введи данные</div>
       <span class="step-line" aria-hidden="true"></span>
-      <div class="step" id="analysis-step"><span class="step-number">02</span><span><b>Получи анализ</b><small>Оценка и рекомендации</small></span></div>
+      <div class="step">Получи анализ</div>
     </nav>
 
     <!-- Шаг 1: ввод данных -->
     <section class="card" id="input-card" tabindex="-1">
-      <div class="section-heading"><div><p class="eyebrow">Твой сегодняшний сон</p><h2>Расскажи о своём сне</h2></div></div>
+      <div class="section-heading"><h2>Расскажи о своём сне</h2></div>
       <form id="sleep-form" novalidate>
         <div class="fields">
           <label class="field">
@@ -55,10 +58,10 @@
         <fieldset class="field">
           <legend>Экранное время за час до сна</legend>
           <div class="chips">
-            <label><input type="radio" name="screen" aria-label="Не пользовался" value="0" checked><span data-short="0 мин">Не пользовался</span></label>
-            <label><input type="radio" name="screen" aria-label="До 30 мин" value="1"><span data-short="До 30 мин">До 30 мин</span></label>
-            <label><input type="radio" name="screen" aria-label="30–60 мин" value="2"><span data-short="30–60 мин">30–60 мин</span></label>
-            <label><input type="radio" name="screen" aria-label="Весь час и больше" value="3"><span data-short="60+ мин">Весь час и больше</span></label>
+            <label><input type="radio" name="screen" aria-label="Не пользовался" value="0" checked><span class="chip-long">Не пользовался</span><span class="chip-short" aria-hidden="true">0 мин</span></label>
+            <label><input type="radio" name="screen" aria-label="До 30 мин" value="1"><span>До 30 мин</span></label>
+            <label><input type="radio" name="screen" aria-label="30–60 мин" value="2"><span>30–60 мин</span></label>
+            <label><input type="radio" name="screen" aria-label="Весь час и больше" value="3"><span class="chip-long">Весь час и больше</span><span class="chip-short" aria-hidden="true">60+ мин</span></label>
           </div>
         </fieldset>
 
@@ -147,6 +150,5 @@
     Школьный проект «Влияние экранного времени на сон и продуктивность подростка»
   </footer>
 
-  <script src="script.js?v=3"></script>
 </body>
 </html>

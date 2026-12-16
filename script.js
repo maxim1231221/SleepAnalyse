@@ -184,7 +184,8 @@ function scoreColor(v) {
 function render(r) {
   // Вердикт
   const verdict = $('verdict');
-  verdict.className = 'card verdict ' + (r.easy ? 'good' : 'bad');
+  verdict.classList.toggle('good', r.easy);
+  verdict.classList.toggle('bad', !r.easy);
   if (r.easy) {
     $('verdict-emoji').textContent = '😊';
     $('verdict-title').textContent = 'Ты проснулся легко!';
@@ -245,12 +246,9 @@ function render(r) {
     <div>
       <div class="meter-head"><span class="meter-name">${name}</span><span>${v}%</span></div>
       <p class="meter-hint">${hint}</p>
-      <div class="meter-bar"><div class="meter-fill" data-w="${v}" style="background:${scoreColor(v)}"></div></div>
+      <div class="meter-bar"><div class="meter-fill" style="width:${v}%;background:${scoreColor(v)}"></div></div>
     </div>`;
   }).join('');
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    document.querySelectorAll('.meter-fill').forEach((el) => { el.style.width = el.dataset.w + '%'; });
-  }));
 
   // Идеальное время (при засыпании за 15 минут)
   const lat = LATENCY_BY_SCREEN[0];
@@ -301,19 +299,28 @@ function renderTimeline(r) {
   $('tl-end').textContent = `Пробуждение ${fmtTime(r.wake)} · конец цикла ${fmtTime(r.bed + total)}`;
 }
 
+let scoreFrame;
+
 function animateNumber(target, cb) {
+  cancelAnimationFrame(scoreFrame);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     cb(target);
     return;
   }
   const start = performance.now();
   const dur = 1000;
+  let value = 0;
+  cb(value);
   function step(now) {
-    const t = Math.min(1, (now - start) / dur);
-    cb(Math.round(target * (1 - Math.pow(1 - t, 3))));
-    if (t < 1) requestAnimationFrame(step);
+    const t = Math.min(1, Math.max(0, (now - start) / dur));
+    const next = Math.round(target * (1 - Math.pow(1 - t, 3)));
+    if (next !== value) {
+      value = next;
+      cb(value);
+    }
+    if (t < 1) scoreFrame = requestAnimationFrame(step);
   }
-  requestAnimationFrame(step);
+  scoreFrame = requestAnimationFrame(step);
 }
 
 // ---------- Обработчики ----------
@@ -378,96 +385,31 @@ $('sleep-form').addEventListener('submit', (e) => {
 });
 
 $('restart').addEventListener('click', () => {
+  cancelAnimationFrame(scoreFrame);
   showStage(0);
 });
-
-function setupSegmentedControl(control) {
-  const options = [...control.querySelectorAll('input')];
-  let gesture;
-
-  function preview(position, selected = Math.round(position)) {
-    control.style.setProperty('--offset', (position * 100) + '%');
-    options.forEach((option, index) => {
-      option.parentElement.classList.toggle('preview', index === selected);
-    });
-  }
-
-  function sync() {
-    preview(options.findIndex(option => option.checked));
-  }
-
-  function dragTo(x) {
-    // Keep the original grip point, even when grabbing the edge of a segment.
-    const raw = gesture.origin + (x - gesture.start) / gesture.width;
-    const position = Math.max(0, Math.min(options.length - 1, raw));
-    // A small dead band prevents jitter around the midpoint.
-    if (Math.abs(position - gesture.index) >= 0.58) {
-      gesture.index = Math.round(position);
-    }
-    preview(position, gesture.index);
-  }
-
-  control.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || gesture) return;
-    control.classList.toggle('touch-input', event.pointerType === 'touch');
-    const { left, width } = options[0].parentElement.getBoundingClientRect();
-    const origin = Math.max(0, Math.min(options.length - 1, Math.floor((event.clientX - left) / width)));
-    gesture = { id: event.pointerId, start: event.clientX, width, origin, index: origin, dragging: false };
-    control.setPointerCapture(event.pointerId);
-    control.classList.add('pressed');
-    preview(origin);
-  });
-
-  control.addEventListener('pointermove', event => {
-    if (gesture?.id !== event.pointerId) return;
-    if (!gesture.dragging && Math.abs(event.clientX - gesture.start) < 5) return;
-    gesture.dragging = true;
-    control.classList.add('dragging');
-    dragTo(event.clientX);
-  });
-
-  function finish(event) {
-    if (gesture?.id !== event.pointerId) return;
-    if (gesture.dragging && event.type === 'pointerup') dragTo(event.clientX);
-    const option = options[gesture.index];
-    gesture = null;
-    control.classList.remove('pressed', 'dragging');
-    if (event.type === 'pointerup') {
-      if (event.pointerType === 'mouse') option.focus({ preventScroll: true });
-      option.click();
-    }
-    sync();
-  }
-
-  // Pointer selection is committed on release. Ignore a subsequent label click.
-  control.addEventListener('click', event => {
-    if (event.detail > 0 && event.target !== control) event.preventDefault();
-  });
-  control.addEventListener('pointerup', finish);
-  control.addEventListener('pointercancel', finish);
-  control.addEventListener('lostpointercapture', finish);
-  control.addEventListener('change', sync);
-  document.addEventListener('keydown', () => control.classList.remove('touch-input'));
-  window.addEventListener('pageshow', sync);
-  sync();
-  control.classList.add('ready');
-}
 
 const themeControl = document.querySelector('.theme-control');
 const themeRoot = document.documentElement;
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function syncThemeControl() {
-  const theme = themeRoot.dataset.theme || 'dark';
-  themeControl.querySelector(`input[value="${theme}"]`).checked = true;
+  const theme = themeRoot.dataset.sleepTheme || 'dark';
+  const selected = themeControl.querySelector(`input[value="${theme}"]`);
+  if (selected.checked) return;
+  selected.checked = true;
+  return selected;
 }
 
 syncThemeControl();
-window.addEventListener('pageshow', syncThemeControl);
+window.addEventListener('pageshow', () => {
+  syncThemeControl()?.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
 themeControl.addEventListener('change', event => {
   const theme = event.target.value;
-  themeRoot.dataset.theme = theme;
-  themeColor.content = theme === 'light' ? '#f4f6ff' : '#080d22';
+  themeRoot.dataset.sleepTheme = theme;
+  themeColor.content = theme === 'light' ? '#e6ecfa' : '#0b1329';
   try {
     localStorage.setItem('sleepanalyse-theme', theme);
   } catch {
@@ -475,4 +417,10 @@ themeControl.addEventListener('change', event => {
   }
 });
 
-document.querySelectorAll('.chips').forEach(setupSegmentedControl);
+const liquidGlass = window.LiquidGlass;
+if (liquidGlass) {
+  const options = { type: 'tabs' };
+  // Blurring the moving wallpaper copy costs a filter pass in Safari and Firefox.
+  if (liquidGlass.config.engine === 'copy') options.drop = { frost: 0 };
+  liquidGlass.glass('.chips', options);
+}
