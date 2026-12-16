@@ -419,7 +419,7 @@ themeControl.addEventListener('change', event => {
 
 const liquidGlass = window.LiquidGlass;
 if (liquidGlass) {
-  const options = { type: 'tabs' };
+  const options = { type: 'tabs', tint: 'var(--glass-tint)' };
   // Blurring the moving wallpaper copy costs a filter pass in Safari and Firefox.
   if (liquidGlass.config.engine === 'copy') options.drop = { frost: 0 };
   liquidGlass.glass('.chips', options);

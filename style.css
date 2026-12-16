@@ -201,7 +201,6 @@ input[type="text"].invalid { border-color: var(--bad); }
 .chips.lg-tabs > label[data-lg-item] { clip-path: none !important; }
 .chips.lg-tabs[data-lg-live] > label[data-lg-on] { color: var(--text) !important; }
 .chips.lg-tabs :is(.lg-ink, .lg-sheet) { display: none !important; }
-.chips > .lg-pane > .lg-tint { background-color: var(--glass-tint) !important; }
 /* Bound the copy engine's filter layers to their own boxes. */
 .chips:has(> .lg-drop .lg-room) .lg-bent { contain: paint; }
 .theme-control {
