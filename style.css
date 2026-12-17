@@ -197,10 +197,10 @@ input[type="text"].invalid { border-color: var(--bad); }
   --lg-accent: var(--text) !important;
   --glass-pill: var(--pill);
 }
-/* Keep the real labels visible while the glass moves underneath them. */
-.chips.lg-tabs > label[data-lg-item] { clip-path: none !important; }
+/* Swap to the refracted labels only while Liquid Glass shows its lifted layer. */
+.chips.lg-tabs:not(:has(> .lg-top[style*="display: block"])) > label[data-lg-item] { clip-path: none !important; }
+.chips.lg-tabs:not(:has(> .lg-top[style*="display: block"])) .lg-ink { visibility: hidden; }
 .chips.lg-tabs[data-lg-live] > label[data-lg-on] { color: var(--text) !important; }
-.chips.lg-tabs :is(.lg-ink, .lg-sheet) { display: none !important; }
 /* Bound the copy engine's filter layers to their own boxes. */
 .chips:has(> .lg-drop .lg-room) .lg-bent { contain: paint; }
 .theme-control {
